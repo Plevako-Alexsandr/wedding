@@ -20,7 +20,7 @@ const NotFound = () => {
         </div>
         <Image
           className="not-found__image"
-          src="/public/404.png"
+          src="@/assets/not-found.png"
           alt="page not found"
           width="400px"
           height="400px"
