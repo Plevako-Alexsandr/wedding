@@ -3,9 +3,11 @@
   @include fluid-text(22, 18);
 
 
-  display: flex;
-  align-items: center;
-  
+  &__wrapper {
+    display: flex;
+    align-items: center;
+  }
+
 
   &__input {
     height: var(--input-height-l);
@@ -23,6 +25,12 @@
       border-color: var(--color-black-90);
       transition-duration: var(--transition-duration);
     }
+  }
+
+  &__error-message {
+    @include fluid-text(18, 16);
+    color: var(--error-color-variant-1);
+    margin-top: 4px;
   }
 
 }

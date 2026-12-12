@@ -9,7 +9,8 @@ const Button = (props) => {
     children,
     type = "button",
     onClick,
-    buttonMode = "default"
+    buttonMode = "default",
+    disabled
   } = props;
 
   const buttonMods = {
@@ -24,6 +25,7 @@ const Button = (props) => {
       className={clsx("button", modeClass, className)}
       type={type}  
       onClick={onClick}
+      disabled={disabled}
     >
       {children}
     </button>

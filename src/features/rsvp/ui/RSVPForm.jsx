@@ -1,13 +1,17 @@
 import clsx from "clsx";
 
-import "./RSVPForm.scss"
+import "./RsvpForm.scss"
 
-import { useContext } from "react";
-import { HooksContext } from "@/app/providers/HooksProvider";
+import { useState } from "react";
 
-import Field from "@/shared/Field";
-import Button from "@/shared/Button";
-import TitleStyle from "@/shared/TitleStyle";
+import { Controller } from "react-hook-form";
+
+import RhfField from "@/shared/ui/RhfField";
+import Button from "@/shared/ui/Button";
+import TitleStyle from "@/shared/ui/TitleStyle";
+
+import { useRsvpForm } from "@/features/rsvp/model/useRsvpForm";
+import { submitRsvp } from "@/features/rsvp/api/submitRsvp";
 
 const RSVPForm = (props) => {
 
@@ -15,44 +19,37 @@ const RSVPForm = (props) => {
     className
   } = props
 
+  const [isSuccess, setIsSuccess] = useState(false);
+
   const {
-    guestName,
-    setGuestName,
-    quantity,
-    handleQuantityChange,
-    attendance,
-    setAttendance,
-    congratulations,
-    setCongratulations,
-    onSubmitHandler,
-    dirtyGuestName,
-    setDirtyGuestName,
-    guestNameError,
-    setGuestNameError,
-    onBlurHandler,
-    guestPhone,
-    setGuestPhone,
-    dirtyGuestPhone,
-    setDirtyGuestPhone,
-    guestPhoneError,
-    setGuestPhoneError,
-  } = useContext(HooksContext);
+    handleSubmit,
+    control,
+    setError,
+    reset,
+    register,
+    clearErrors,
+    formState: { isSubmitting, errors },
+  } = useRsvpForm();
 
 
+  const onSubmit = async (data) => {
 
-  const onBlur = (e) => {
-    e.preventDefault()
+    if (isSubmitting) return;
+    clearErrors("root.serverError");
+    setIsSuccess(false);
 
-    onBlurHandler(e)
+    try {
+      // Вызываем функцию из api/
+      await submitRsvp(data);
+      setIsSuccess(true);
+      console.log("Успешно отправлено!");
+      reset();
+    } catch (error) {
+      setError("root.serverError", { message: error.message });
+      console.error("Ошибка при отправке:", error);
+    }
+  };
 
-  }
-
-
-  const onSubmit = (e) => {
-    e.preventDefault()
-
-    onSubmitHandler();
-  }
 
   const attendanceVariants = [
     {
@@ -73,9 +70,9 @@ const RSVPForm = (props) => {
 
     <form
       id="rsvp-form"
-      action=""
       className={clsx("rsvp-form", className)}
-      onSubmit={onSubmit}
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
     >
 
       <div className="rsvp-form__wrapper">
@@ -90,115 +87,93 @@ const RSVPForm = (props) => {
 
         <div className="rsvp-form__user">
           <TitleStyle
-            className="rsvp-form__user-title>"
+            className="rsvp-form__user-title"
             titleMode="default"
           >
             Введите имя:
           </TitleStyle>
 
-          {(dirtyGuestName && guestNameError) && <div style={{ color: 'red' }}> {guestNameError}</div>}
-          <Field
+          <RhfField
+            name="guestName"
+            control={control}
             id="guest-name"
-            name="guest-name"
             type="text"
             placeholderText="Иванов Иван"
             isLabelHidden
-            // isInputRequired="true"
-            value={guestName}
-            onChange={(e) => setGuestName(e.target.value)}
-            onBlur={(e) => onBlur(e)}
-          />
-
+          >
+            Введите имя:
+          </RhfField>
 
         </div>
-
         <div className="rsvp-form__phone">
 
           <TitleStyle
-            className="rsvp-form__phone-title>"
+            className="rsvp-form__phone-title"
             titleMode="default"
           >
             Введите номер телефона:
           </TitleStyle>
 
-          {(dirtyGuestPhone && guestPhoneError) && <div style={{ color: 'red' }}> {guestPhoneError}</div>}
-          <Field
+          <RhfField
+            name="guestPhone"
+            control={control}
             id="guest-phone"
-            name="guest-phone"
-            type="tel"
-            placeholderText="+7 (xxx) xxx-xx-xx"
+            type="text"
+            placeholderText="+7 999 888 77 66"
             isLabelHidden
-            value={guestPhone}
-            onChange={(e) => setGuestPhone(e.target.value)}
-            onBlur={(e) => onBlur(e)}
-          />
+          >
+            Введите номер телефона:
+          </RhfField>
 
 
         </div>
 
         <div className="rsvp-form__attendance">
-
-          <TitleStyle
-            className="rsvp-form__attendance-title>"
-            titleMode="default"
-          >
+          <TitleStyle className="rsvp-form__attendance-title" titleMode="default">
             Сможете ли вы прийти?
           </TitleStyle>
 
-          <fieldset className="rsvp-form__attendance-list">
-            <legend className="visually-hidden">Выберите вариант присутствия</legend>
+          <Controller
+            name="attendance" // <--- Имя должно совпадать с ключом в Zod-схеме
+            control={control}
+            render={({ field, fieldState }) => (
+              <>
+                <fieldset className="rsvp-form__attendance-list">
+                  <legend className="visually-hidden">Выберите вариант присутствия</legend>
 
-            {attendanceVariants.map((option, index) => {
+                  {attendanceVariants.map((option) => {
+                    return (
+                      <label key={option.variant} className="rsvp-form__attendance-item">
+                        <input
+                          className="rsvp-form__attendance-radio"
+                          type="radio"
+                          value={option.variant}
+                          // Controller сам управляет состоянием:
+                          checked={field.value === option.variant}
+                          onChange={() => field.onChange(option.variant)}
+                          onBlur={field.onBlur} // Хорошо для валидации onBlur
+                        />
 
-              return (
-                <label key={index} className="rsvp-form__attendance-item">
-                  <input
-                    className="rsvp-form__attendance-radio"
-                    type="radio"
-                    name="attendance-item"
-                    checked={attendance === option.variant}
-                    value={option.variant}
-                    onChange={(e) => setAttendance(e.target.value)}
-                  />
+                        <span className="rsvp-form__attendance-option">{option.title}</span>
+                      </label>
+                    )
+                  })}
+                </fieldset>
 
-                  <span className="rsvp-form__attendance-option">{option.title}</span>
-                </label>
-              )
-            })
-            }
-          </fieldset>
-
-        </div>
-
-        <div className="rsvp-form__quantity">
-
-          <div className="rsvp-form__quantity-wrapper">
-            <TitleStyle
-              className="rsvp-form__quantity-title>"
-              titleMode="default"
-            >
-              Сколько вас будет?
-            </TitleStyle>
-
-            <Button
-              onClick={() => handleQuantityChange(quantity + 1)}
-            >
-              +
-            </Button>
-            <span>{quantity}</span>
-            <Button
-              onClick={() => handleQuantityChange(quantity - 1)}
-            >
-              -
-            </Button>
-          </div>
-
-
+                {/* Отображение ошибки для этой группы */}
+                {fieldState.error && (
+                  <p className="rsvp-form__error-message" role="alert">
+                    {fieldState.error.message}
+                  </p>
+                )}
+              </>
+            )}
+          />
         </div>
 
         <div className="rsvp-form__congratulations">
           <TitleStyle
-            className="rsvp-form__congratulations-title>"
+            className="rsvp-form__congratulations-title"
             titleMode="default"
           >
             Комментарий / пожелания
@@ -206,27 +181,46 @@ const RSVPForm = (props) => {
 
           <textarea
             className="rsvp-form__congratulations-textarea"
-            name="rsvp-form__congratulations-textarea"
             id="rsvp-form-textarea"
             placeholder="Любые пожелания..."
             rows={3}
-            value={congratulations}
-            onChange={(e) => setCongratulations(e.target.value)}
-          >
+            {...register("congratulations")}
+          />
 
-          </textarea>
-
-
+          {errors.congratulations && (
+            <p className="rsvp-form__error-message" role="alert">
+              {errors.congratulations.message}
+            </p>
+          )}
         </div>
+
 
 
         <Button
           className="rsvp-form__button"
           type="submit"
           buttonMode="default"
+          disabled={isSubmitting}
         >
-          Отправить ответ
+          {isSubmitting ? "Отправка..." : "Отправить ответ"}
         </Button>
+
+
+        {isSuccess && (
+          <p className="rsvp-form__success-message">
+            Спасибо! Ваш ответ успешно отправлен.
+          </p>
+        )}
+
+        {errors.root?.serverError && (
+          <p
+            className="rsvp-form__error-message"
+          >
+            {errors.root.serverError.message}
+          </p>
+        )}
+
+
       </div>
 
     </form>

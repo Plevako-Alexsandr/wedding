@@ -1,0 +1,13 @@
+.auth-form {
+  
+  &__wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 700px;
+    margin-inline: auto;
+    padding: 10px 30px 30px;
+    border: var(--border-size-s) solid var(--color-white-60);
+    border-radius: var(--border-radius-l);
+  }
+}

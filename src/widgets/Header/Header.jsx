@@ -1,19 +1,19 @@
 import './Header.scss';
 
-import Link from '@/shared/RouterLink';
+import Link from '@/shared/ui/RouterLink';
 
 const Header = () => {
 
   const navLinks = [
-    { name: 'Главная', href: '#' },
-    { name: 'О нас', href: '#about' },
-    { name: 'Галерея', href: '#gallery' },
-    { name: 'Контакты', href: '#contact' },
-    { name: 'Цены', href: '#pricing' },
+    { name: 'Главная', href: '/' },
+    { name: 'О нас', href: '/about' },
+    { name: 'Галерея', href: '/gallery' },
+    { name: 'Контакты', href: '/contact' },
+    { name: 'Цены', href: '/pricing' },
   ];
 
   const actionLinks = [
-    { name: 'Войти', href: '/login' },
+    { name: 'Вход', href: '/auth' },
     { name: 'Регистрация', href: '/register' },
   ];
 
@@ -44,9 +44,6 @@ const Header = () => {
                   >
                     {link.name}
                   </Link>
-
-
-
 
                 </li>
               ))}

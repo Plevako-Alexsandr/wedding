@@ -1,1 +1,1 @@
-export { default } from "./RSVPForm"
+export { default } from "./RsvpForm"

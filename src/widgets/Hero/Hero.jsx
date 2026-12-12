@@ -1,4 +1,4 @@
-import Button from "@/shared/Button";
+import Button from "@/shared/ui/Button";
 import "./Hero.scss"
 
 const Hero = () => {

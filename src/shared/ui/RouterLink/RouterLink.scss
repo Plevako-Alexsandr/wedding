@@ -1,0 +1,79 @@
+.link {
+
+  @include flex-center;
+
+  height: var(--link-height-l);
+
+  &--mode-default {
+
+
+    border: 1px solid transparent;
+    padding: 3px;
+
+
+    &:hover {
+      position: relative;
+      color: var(--color-gold-60);
+
+      &::before {
+
+        @include abs-x;
+
+        content: "";
+
+        top: 80%;
+        background-color: red;
+
+        height: 2px;
+        width: 100%;
+
+      }
+
+    }
+
+    &:active {
+      color: var(--color-black-80);
+    }
+
+    &:focus-visible {
+      border-color: black;
+    }
+  }
+
+  &--mode-button {
+
+    color: var(--color-white-80);
+    background-color: var(--color-gray-60);
+
+    border: var(--link-border-size-s) solid var(--color-white-60);
+    border-radius: var(--link-border-radius-xl);
+    padding-block: 0;
+    padding-inline: 12px;
+
+    transition:
+      background-color var(--transition-duration) ease,
+      border-color var(--transition-duration) ease,
+      color var(--transition-duration) ease;
+
+    @include hover {
+      border-color: var(--color-black-80);
+      color: var(--color-black-80);
+      background-color: var(--color-white-80);
+    }
+
+    &:focus-visible {
+      border-color: var(--color-black-80);
+      color: var(--color-black-80);
+      background-color: var(--color-white-80);
+    }
+
+    &:active {
+      color: var(--color-white-100);
+      background-color: var(--color-black-100);
+    }
+
+
+
+  }
+
+}

@@ -1,15 +1,34 @@
 
-// import './NotFound.scss';
-import RouterLink from '@/shared/RouterLink';
+import './NotFound.scss';
+import Image from '@/shared/ui/Image';
+import RouterLink from '@/shared/ui/RouterLink';
 
 
 const NotFound = () => {
   return (
-    <div className="not-found">
-      <h1>404</h1>
-      <p>Данной страницы не существует</p>
-      <RouterLink to="/">На главную</RouterLink>
-    </div>
+    <section className="not-found">
+      <div className="not-found__wrapper container">
+        <div className="not-found__inner">
+          <h2 className='not-found__title'>
+            Страница не найдена
+          </h2>
+          <p className="not-found__description">
+            Похоже, вы попали на несуществующую страницу. Проверьте адрес или вернитесь на главную.</p>
+          <RouterLink to="/" className="not-found__link" routerLinkMode="button">
+            На главную
+          </RouterLink>
+        </div>
+        <Image
+          className="not-found__image"
+          src="/public/404.png"
+          alt="page not found"
+          width="400px"
+          height="400px"
+        />
+
+      </div>
+
+    </section>
   );
 }
 
